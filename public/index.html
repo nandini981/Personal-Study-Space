@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Syllabus Progress Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body { font-family: Arial; background:#f5f6fa; margin:0; padding:20px; }
+h1 { text-align:center; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px; }
+.card { background:white; padding:20px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.1); cursor:pointer; }
+.progress { background:#eee; border-radius:6px; overflow:hidden; margin:10px 0; }
+.bar { height:8px; background:#4caf50; }
+button { padding:10px 16px; border:none; background:#0066cc; color:white; border-radius:6px; cursor:pointer; }
+button:hover { background:#0052a3; }
+
+#detail { display:none; }
+.lecture { display:flex; align-items:center; gap:10px; padding:10px; border-bottom:1px solid #ddd; }
+</style>
+</head>
+
+<body>
+
+<h1>📚 Syllabus Progress Tracker</h1>
+
+<div id="dashboard" class="grid"></div>
+
+<div id="detail">
+  <button onclick="goBack()">⬅ Back</button>
+  <h2 id="subjectTitle"></h2>
+  <div class="progress"><div id="detailBar" class="bar"></div></div>
+  <div id="lectures"></div>
+</div>
+
+<script>
+let subjects = JSON.parse(localStorage.getItem("subjects") || "[]");
+
+if (subjects.length === 0) {
+  const names = prompt("Enter 8 subject names separated by commas").split(",");
+  subjects = names.slice(0,8).map((n,i)=>({
+    id:i,name:n.trim()||"Subject "+(i+1),
+    lectures:[],completed:0,total:0
+  }));
+  save();
+}
+
+renderDashboard();
+
+function save(){
+  localStorage.setItem("subjects", JSON.stringify(subjects));
+}
+
+function renderDashboard(){
+  const d = document.getElementById("dashboard");
+  d.innerHTML = "";
+  subjects.forEach(s=>{
+    const percent = s.total?Math.round(s.completed/s.total*100):0;
+    const div = document.createElement("div");
+    div.className="card";
+    div.innerHTML=`
+      <h3>${s.name}</h3>
+      <div class="progress"><div class="bar" style="width:${percent}%"></div></div>
+      <p>${s.completed}/${s.total} completed</p>
+      <button onclick="openSubject(${s.id})">${s.total? "Continue":"Add Playlist"}</button>
+    `;
+    d.appendChild(div);
+  });
+}
+
+function openSubject(id){
+  const s = subjects[id];
+  if(s.lectures.length===0){
+    const url = prompt("Paste YouTube Playlist URL");
+    if(!url) return;
+    importPlaylist(id,url);
+    return;
+  }
+  showSubject(id);
+}
+
+async function importPlaylist(id,url){
+  const pid = url.match(/[?&]list=([^&]+)/);
+  if(!pid){ alert("Invalid playlist"); return; }
+
+  const res = await fetch(`/api/playlist?playlistId=${pid[1]}`);
+  const videos = await res.json();
+
+  subjects[id].lectures = videos.map(v=>({
+    title:v.title,
+    url:`https://youtube.com/watch?v=${v.videoId}`,
+    done:false
+  }));
+
+  subjects[id].total = videos.length;
+  subjects[id].completed = 0;
+  save();
+  showSubject(id);
+}
+
+function showSubject(id){
+  document.getElementById("dashboard").style.display="none";
+  document.getElementById("detail").style.display="block";
+
+  const s = subjects[id];
+  document.getElementById("subjectTitle").textContent = s.name;
+  renderLectures(id);
+}
+
+function renderLectures(id){
+  const s = subjects[id];
+  const box = document.getElementById("lectures");
+  box.innerHTML="";
+  s.lectures.forEach((l,i)=>{
+    const div = document.createElement("div");
+    div.className="lecture";
+    div.innerHTML=`
+      <input type="checkbox" ${l.done?"checked":""} onchange="toggle(${id},${i})">
+      <span>${i+1}. ${l.title}</span>
+      <a href="${l.url}" target="_blank">▶ Watch</a>
+    `;
+    box.appendChild(div);
+  });
+
+  const percent = s.total?Math.round(s.completed/s.total*100):0;
+  document.getElementById("detailBar").style.width = percent+"%";
+}
+
+function toggle(sid,lid){
+  const s = subjects[sid];
+  s.lectures[lid].done = !s.lectures[lid].done;
+  s.completed = s.lectures.filter(x=>x.done).length;
+  save();
+  renderLectures(sid);
+}
+
+function goBack(){
+  document.getElementById("detail").style.display="none";
+  document.getElementById("dashboard").style.display="grid";
+  renderDashboard();
+}
+</script>
+
+</body>
+</html>
