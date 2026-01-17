@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syllabus Progress Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --accent: #0066cc;
+            --accent-hover: #0052a3;
+            --success: #28a745;
+            --border: #dee2e6;
+            --shadow: rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --bg-tertiary: #3a3a3a;
+            --text-primary: #e9ecef;
+            --text-secondary: #adb5bd;
+            --accent: #4da3ff;
+            --accent-hover: #3d8ce6;
+            --success: #4caf50;
+            --border: #495057;
+            --shadow: rgba(0,0,0,0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Header */
+        header {
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        /* Buttons */
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            padding: 0.5rem 1rem;
+            font-size: 1.2rem;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Dashboard Grid */
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .subject-card {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .subject-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .subject-icon {
+            font-size: 2rem;
+        }
+
+        .subject-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .progress-container {
+            margin: 1rem 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .subject-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .subject-actions button {
+            flex: 1;
+            padding: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Detail View */
+        .detail-view {
+            display: none;
+        }
+
+        .detail-view.active {
+            display: block;
+        }
+
+        .detail-header {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .detail-title {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .back-btn {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .lectures-list {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .lecture-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            gap: 1rem;
+        }
+
+        .lecture-item:last-child {
+            border-bottom: none;
+        }
+
+        .lecture-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .lecture-number {
+            font-weight: 600;
+            color: var(--text-secondary);
+            min-width: 30px;
+        }
+
+        .lecture-info {
+            flex: 1;
+        }
+
+        .lecture-title {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .lecture-completed {
+            color: var(--success);
+            font-size: 0.85rem;
+        }
+
+        .watch-btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .subject-inputs {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            header {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 1.2rem;
+            }
+
+            .subjects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <h1>📚 Syllabus Progress Tracker</h1>
+            <div class="header-actions">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                <button onclick="openSettings()">⚙️ Settings</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Dashboard View -->
+        <div id="dashboard" class="dashboard-view">
+            <div class="subjects-grid" id="subjectsGrid"></div>
+        </div>
+
+        <!-- Detail View -->
+        <div id="detailView" class="detail-view">
+            <div class="detail-header">
+                <button class="back-btn" onclick="showDashboard()">← Back to Dashboard</button>
+                <div class="detail-title">
+                    <span id="detailIcon"></span>
+                    <span id="detailName"></span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="detailProgress"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="detailProgressText"></span>
+                        <span id="detailPercentage"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lectures-list" id="lecturesList"></div>
+        </div>
+    </div>
+
+    <!-- Setup Modal -->
+    <div id="setupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Welcome! Let's Set Up Your Subjects</h2>
+                <p style="color: var(--text-secondary);">Name your 8 subjects to get started</p>
+            </div>
+            <div class="modal-body">
+                <div class="subject-inputs" id="subjectInputs"></div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="completeSetup()">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Playlist Modal -->
+    <div id="playlistModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Playlist</h2>
+                <p style="color: var(--text-secondary);">Choose import method</p>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                    <button onclick="showApiImport()" id="apiImportBtn" class="btn-secondary" style="flex: 1;">API Import</button>
+                    <button onclick="showManualImport()" id="manualImportBtn" class="btn-secondary" style="flex: 1;">Manual Import</button>
+                </div>
+                
+                <div id="apiImportSection">
+                    <div class="form-group">
+                        <label>YouTube Playlist URL</label>
+                        <input type="text" id="playlistUrl" placeholder="https://www.youtube.com/playlist?list=...">
+                    </div>
+                    <div id="playlistLoading" class="loading" style="display: none;">
+                        Loading playlist...
+                    </div>
+                </div>
+                
+                <div id="manualImportSection" style="display: none;">
+                    <div class="form-group">
+                        <label>Playlist URL (for video links)</label>
+                        <input type="text" id="manualPlaylistUrl" placeholder="https://www.youtube.com/playlist?list=...">
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                            Open the playlist, copy all video titles, paste below, then click Import
+                        </p>
+                    </div>
+                    <div class="form-group">
+                        <label>Video Titles (one per line)</label>
+                        <textarea id="manualTitles" rows="10" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-secondary); color: var(--text-primary); font-size: 1rem; font-family: inherit;"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closePlaylistModal()">Cancel</button>
+                <button id="importBtn" onclick="fetchPlaylist()">Import Playlist</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings</h2>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>YouTube API Key</label>
+                    <input type="text" id="apiKeyInput" placeholder="Enter your YouTube Data API v3 key">
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                        Get your API key from <a href="https://console.cloud.google.com/apis/credentials" target="_blank" style="color: var(--accent);">Google Cloud Console</a>
+                    </p>
+                </div>
+                <div class="form-group">
+                    <button onclick="resetAllData()" class="btn-secondary" style="width: 100%;">Reset All Data</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="saveSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data structure
+        const SUBJECT_ICONS = ['📘', '🧮', '🔬', '💻', '📊', '🎨', '🌍', '📖'];
+        let subjects = [];
+        let currentSubjectId = null;
+        let apiKey = '';
+
+        // Initialize app
+        function init() {
+            loadData();
+            if (subjects.length === 0) {
+                showSetupModal();
+            } else {
+                renderDashboard();
+            }
+            loadTheme();
+        }
+
+        // Load data
+        function loadData() {
+            const savedSubjects = JSON.parse(localStorage.getItem('subjects') || '[]');
+            subjects = savedSubjects;
+            apiKey = localStorage.getItem('apiKey') || '';
+        }
+
+        // Save data
+        function saveData() {
+            localStorage.setItem('subjects', JSON.stringify(subjects));
+        }
+
+        // Setup modal
+        function showSetupModal() {
+            const modal = document.getElementById('setupModal');
+            const inputsContainer = document.getElementById('subjectInputs');
+            inputsContainer.innerHTML = '';
+
+            for (let i = 0; i < 8; i++) {
+                const div = document.createElement('div');
+                div.className = 'form-group';
+                div.innerHTML = `
+                    <label>${SUBJECT_ICONS[i]} Subject ${i + 1}</label>
+                    <input type="text" id="subject${i}" placeholder="e.g., Data Structures">
+                `;
+                inputsContainer.appendChild(div);
+            }
+
+            modal.classList.add('active');
+        }
+
+        function completeSetup() {
+            subjects = [];
+            for (let i = 0; i < 8; i++) {
+                const input = document.getElementById(`subject${i}`);
+                const name = input.value.trim() || `Subject ${i + 1}`;
+                subjects.push({
+                    id: i,
+                    name: name,
+                    icon: SUBJECT_ICONS[i],
+                    playlistUrl: '',
+                    lectures: [],
+                    completed: 0,
+                    total: 0
+                });
+            }
+            saveData();
+            document.getElementById('setupModal').classList.remove('active');
+            renderDashboard();
+        }
+
+        // Dashboard
+        function renderDashboard() {
+            const grid = document.getElementById('subjectsGrid');
+            grid.innerHTML = '';
+
+            subjects.forEach(subject => {
+                const percentage = subject.total > 0 ? Math.round((subject.completed / subject.total) * 100) : 0;
+                const card = document.createElement('div');
+                card.className = 'subject-card';
+                card.innerHTML = `
+                    <div class="subject-header">
+                        <span class="subject-icon">${subject.icon}</span>
+                        <span class="subject-name">${subject.name}</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>${subject.completed}/${subject.total} lectures completed</span>
+                            <span>${percentage}%</span>
+                        </div>
+                    </div>
+                    <div class="subject-actions">
+                        <button onclick="openSubject(${subject.id})">${subject.total > 0 ? 'Continue' : 'Add Playlist'}</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Open subject detail
+        function openSubject(id) {
+            currentSubjectId = id;
+            const subject = subjects[id];
+
+            if (subject.lectures.length === 0) {
+                openPlaylistModal(id);
+                return;
+            }
+
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('detailView').classList.add('active');
+
+            document.getElementById('detailIcon').textContent = subject.icon;
+            document.getElementById('detailName').textContent = subject.name;
+
+            updateDetailProgress();
+            renderLectures();
+        }
+
+        function showDashboard() {
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('detailView').classList.remove('active');
+            renderDashboard();
+        }
+
+        function updateDetailProgress() {
+            const subject = subjects[currentSubjectId];
+            const percentage = subject.total > 0 ? Math.round((subject.completed / subject.total) * 100) : 0;
+
+            document.getElementById('detailProgress').style.width = percentage + '%';
+            document.getElementById('detailProgressText').textContent = `${subject.completed}/${subject.total} lectures completed`;
+            document.getElementById('detailPercentage').textContent = percentage + '%';
+        }
+
+        function renderLectures() {
+            const subject = subjects[currentSubjectId];
+            const container = document.getElementById('lecturesList');
+            container.innerHTML = '';
+
+            if (subject.lectures.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📹</div>
+                        <p>No lectures yet</p>
+                        <button onclick="openPlaylistModal(${currentSubjectId})" style="margin-top: 1rem;">Add Playlist</button>
+                    </div>
+                `;
+                return;
+            }
+
+            subject.lectures.forEach((lecture, index) => {
+                const item = document.createElement('div');
+                item.className = 'lecture-item';
+                item.innerHTML = `
+                    <input type="checkbox" class="lecture-checkbox" ${lecture.completed ? 'checked' : ''} 
+                           onchange="toggleLecture(${index})">
+                    <span class="lecture-number">${index + 1}</span>
+                    <div class="lecture-info">
+                        <div class="lecture-title">${lecture.title}</div>
+                        ${lecture.completed ? '<div class="lecture-completed">✓ Completed</div>' : ''}
+                    </div>
+                    <button class="watch-btn" onclick="watchLecture('${lecture.url}')">▶ Watch</button>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function toggleLecture(index) {
+            const subject = subjects[currentSubjectId];
+            subject.lectures[index].completed = !subject.lectures[index].completed;
+
+            // Recalculate completed count
+            subject.completed = subject.lectures.filter(l => l.completed).length;
+
+            saveData();
+            updateDetailProgress();
+            renderLectures();
+        }
+
+        function watchLecture(url) {
+            window.open(url, '_blank');
+        }
+
+        // Playlist modal
+        function openPlaylistModal(id) {
+            currentSubjectId = id;
+            document.getElementById('playlistUrl').value = '';
+            document.getElementById('manualPlaylistUrl').value = '';
+            document.getElementById('manualTitles').value = '';
+            showApiImport();
+            document.getElementById('playlistModal').classList.add('active');
+        }
+
+        function closePlaylistModal() {
+            document.getElementById('playlistModal').classList.remove('active');
+        }
+
+        function showApiImport() {
+            document.getElementById('apiImportSection').style.display = 'block';
+            document.getElementById('manualImportSection').style.display = 'none';
+            document.getElementById('apiImportBtn').style.background = 'var(--accent)';
+            document.getElementById('apiImportBtn').style.color = 'white';
+            document.getElementById('manualImportBtn').style.background = 'var(--bg-tertiary)';
+            document.getElementById('manualImportBtn').style.color = 'var(--text-primary)';
+            document.getElementById('importBtn').onclick = fetchPlaylist;
+        }
+
+        function showManualImport() {
+            document.getElementById('apiImportSection').style.display = 'none';
+            document.getElementById('manualImportSection').style.display = 'block';
+            document.getElementById('manualImportBtn').style.background = 'var(--accent)';
+            document.getElementById('manualImportBtn').style.color = 'white';
+            document.getElementById('apiImportBtn').style.background = 'var(--bg-tertiary)';
+            document.getElementById('apiImportBtn').style.color = 'var(--text-primary)';
+            document.getElementById('importBtn').onclick = importManually;
+        }
+
+        function importManually() {
+            const playlistUrl = document.getElementById('manualPlaylistUrl').value.trim();
+            const titlesText = document.getElementById('manualTitles').value.trim();
+            
+            if (!playlistUrl) {
+                alert('❌ Please enter the playlist URL');
+                return;
+            }
+            
+            if (!titlesText) {
+                alert('❌ Please paste video titles (one per line)');
+                return;
+            }
+
+            const playlistId = extractPlaylistId(playlistUrl);
+            if (!playlistId) {
+                alert('❌ Invalid playlist URL');
+                return;
+            }
+
+            // Split titles by newline and clean up
+            const titles = titlesText.split('\n')
+                .map(t => t.trim())
+                .filter(t => t.length > 0);
+
+            if (titles.length === 0) {
+                alert('❌ No valid titles found');
+                return;
+            }
+
+            // Get video IDs from playlist URL (we'll construct URLs by index)
+            // For manual import, we'll use the playlist URL pattern
+            const subject = subjects[currentSubjectId];
+            subject.playlistUrl = playlistUrl;
+            subject.lectures = titles.map((title, index) => ({
+                title: title,
+                url: `${playlistUrl}&index=${index + 1}`,
+                completed: false,
+                order: index
+            }));
+            subject.total = titles.length;
+            subject.completed = 0;
+
+            saveData();
+            closePlaylistModal();
+            alert(`✅ Successfully imported ${titles.length} lectures!`);
+            openSubject(currentSubjectId);
+        }
+
+        async function fetchPlaylist() {
+            const url = document.getElementById('playlistUrl').value.trim();
+            
+            if (!url) {
+                alert('❌ Please enter a playlist URL');
+                return;
+            }
+
+            if (!apiKey) {
+                alert('❌ Please add your YouTube API key in Settings first');
+                openSettings();
+                return;
+            }
+
+            const playlistId = extractPlaylistId(url);
+            if (!playlistId) {
+                alert('❌ Invalid playlist URL\n\nMake sure your URL looks like:\nhttps://www.youtube.com/playlist?list=PLAYLIST_ID');
+                return;
+            }
+
+            document.getElementById('playlistLoading').style.display = 'block';
+
+            try {
+                console.log('Fetching playlist:', playlistId);
+                const videos = await getPlaylistVideos(playlistId);
+                
+                if (videos.length === 0) {
+                    alert('⚠️ No videos found in this playlist.\n\nThe playlist might be empty or private.');
+                    return;
+                }
+                
+                const subject = subjects[currentSubjectId];
+                subject.playlistUrl = url;
+                subject.lectures = videos.map((video, index) => ({
+                    title: video.title,
+                    url: `https://www.youtube.com/watch?v=${video.videoId}`,
+                    completed: false,
+                    order: index
+                }));
+                subject.total = videos.length;
+                subject.completed = 0;
+
+                saveData();
+                closePlaylistModal();
+                alert(`✅ Successfully imported ${videos.length} lectures!`);
+                openSubject(currentSubjectId);
+
+            } catch (error) {
+                console.error('Playlist fetch error:', error);
+                let errorMsg = '❌ Error fetching playlist:\n\n';
+                
+                if (error.message.includes('API key')) {
+                    errorMsg += 'Invalid API key. Please check your API key in Settings.';
+                } else if (error.message.includes('quota')) {
+                    errorMsg += 'API quota exceeded. Try again tomorrow or use a different API key.';
+                } else if (error.message.includes('403')) {
+                    errorMsg += 'API key not authorized. Make sure YouTube Data API v3 is enabled.';
+                } else if (error.message.includes('404')) {
+                    errorMsg += 'Playlist not found. Check if the playlist is public.';
+                } else {
+                    errorMsg += error.message;
+                }
+                
+                alert(errorMsg);
+            } finally {
+                document.getElementById('playlistLoading').style.display = 'none';
+            }
+        }
+
+        function extractPlaylistId(url) {
+            const match = url.match(/[?&]list=([^&]+)/);
+            return match ? match[1] : null;
+        }
+
+        async function getPlaylistVideos(playlistId) {
+            const videos = [];
+            let pageToken = '';
+
+            do {
+                // Using CORS proxy to avoid browser restrictions
+                const apiUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${playlistId}&key=${apiKey}${pageToken ? '&pageToken=' + pageToken : ''}`;
+                const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(apiUrl)}`;
+                
+                const response = await fetch(proxyUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error.message);
+                }
+
+                if (!data.items || data.items.length === 0) {
+                    break;
+                }
+
+                data.items.forEach(item => {
+                    videos.push({
+                        title: item.snippet.title,
+                        videoId: item.snippet.resourceId.videoId
+                    });
+                });
+
+                pageToken = data.nextPageToken || '';
+            } while (pageToken);
+
+            return videos;
+        }
+
+        // Settings
+        function openSettings() {
+            document.getElementById('apiKeyInput').value = apiKey;
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function saveSettings() {
+            apiKey = document.getElementById('apiKeyInput').value.trim();
+            localStorage.setItem('apiKey', apiKey);
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function resetAllData() {
+            if (confirm('Are you sure? This will delete all your progress and subjects.')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // Theme
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            document.querySelector('.theme-toggle').textContent = newTheme === 'dark' ? '☀️' : '🌙';
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            document.querySelector('.theme-toggle').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+        }
+
+        // Initialize on page load
+        init();
+    </script>
+</body>
+</html>
